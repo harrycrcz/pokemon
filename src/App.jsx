@@ -1,15 +1,10 @@
 import { useEffect, useState } from 'react'
 
 function App() {
+    
   const [pokeList, setPokeList] = useState([]);
-  
-  
-  //useState to save the input in real time
   const [searchValue, setSearchValue] = useState("");
-
-  
-
-  const filteredPokemon = pokeList.filter(poke => poke.name.toLowerCase().includes(searchValue.toLowerCase()))
+  const [selectedType, setSelectedType] = useState("");
 
   useEffect(()=> {
     const reqPoke = async()=> {
@@ -24,11 +19,28 @@ function App() {
     }; reqPoke();
   },[]);
 
+
+  const filteredPokemon = 
+    pokeList.filter(poke => {
+    const matchName = searchValue === "" || poke.name.toLowerCase().includes(searchValue.toLowerCase())
+    const matchType = selectedType === "" || poke.types.some(t => t.type.name === selectedType)
+
+    return matchName && matchType
+    })
+
+
+  const allTypes = [...new Set(pokeList.flatMap(poke => poke.types.map(t => t.type.name)))]
+
+
  
 return (
   <div>
 
     <input value= {searchValue} onChange= {(e)=>setSearchValue(e.target.value)}/>
+    <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)}>
+      <option value="">All types</option> 
+      {allTypes.map((type)=><option key={allTypes.id} value={type}>{type}</option>)}
+    </select>
     <ul>{filteredPokemon.map((pokemon)=><li key={pokemon.id}>{pokemon.name}</li>)}</ul>
   </div>
   
