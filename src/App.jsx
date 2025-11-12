@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react'
 
 function App() {
   const [pokeList, setPokeList] = useState([]);
+  
+  
+  //useState to save the input in real time
+  const [searchValue, setSearchValue] = useState("");
+
+  
+
+  const filteredPokemon = pokeList.filter(poke => poke.name.toLowerCase().includes(searchValue.toLowerCase()))
+
   useEffect(()=> {
     const reqPoke = async()=> {
       const res= await fetch(`https://pokeapi.co/api/v2/pokemon?limit=20`);
@@ -16,7 +25,15 @@ function App() {
   },[]);
 
  
-console.log(pokeList)
+return (
+  <div>
+
+    <input value= {searchValue} onChange= {(e)=>setSearchValue(e.target.value)}/>
+    <ul>{filteredPokemon.map((pokemon)=><li key={pokemon.id}>{pokemon.name}</li>)}</ul>
+  </div>
+  
+
+)
 
 } 
 
