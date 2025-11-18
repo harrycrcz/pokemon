@@ -82,7 +82,8 @@ function App() {
       <ul>{isLoading ? (
           Array(20).fill(null).map((_, i) => <PokemonSkeleton key={i} />)
         ) : (
-          pokemonOnPage.map((pokemon) => <li key={pokemon.id}>{pokemon.name}</li>)
+          pokemonOnPage.map((pokemon) => <li key={pokemon.id}>{pokemon.name}
+          <img src={pokemon.sprites.other['official-artwork'].front_default} alt={pokemon.name} /></li>)
         )}</ul>
       <button onClick={goToPrevious} disabled={isPreviousDisabled}>Previous</button>
       <button onClick={goToNext} disabled={isNextDisabled}>Next</button>
