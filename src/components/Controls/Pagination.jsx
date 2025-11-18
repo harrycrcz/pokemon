@@ -1,4 +1,5 @@
 export function Pagination({ currentPage, totalPages, onPrevious, onNext, isPreviousDisabled, isNextDisabled }) {
+
   return (
     <div className="max-w-6xl mx-auto flex justify-center items-center gap-4 md:gap-6">
       <button 

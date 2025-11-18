@@ -11,11 +11,12 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
   const timeoutId = useRef(null);
 
+
   // Fetch all pokemon
   useEffect(()=> {
     const reqPoke = async()=> {
       setIsLoading(true);
-      const res = await fetch(`https://pokeapi.co/api/v2/pokemon`);
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=1025`);
       const data = await res.json();
       const pokemonPromises = data.results.map(pokemon => {
         return fetch(pokemon.url).then(res => res.json())
@@ -74,6 +75,9 @@ function App() {
 
   // Get all unique types
   const allTypes = [...new Set(pokeList.flatMap(poke => poke.types.map(t => t.type.name)))]
+
+
+
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-600 to-blue-400 p-4 md:p-8" style={{ fontFamily: "'Press Start 2P', cursive" }}>
