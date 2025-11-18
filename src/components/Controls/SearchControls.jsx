@@ -1,4 +1,4 @@
-function SearchControls({ inputValue, onSearchChange, selectedType, onTypeChange, allTypes }) {
+export function SearchControls({ inputValue, onSearchChange, selectedType, onTypeChange, allTypes }) {
   return (
     <div className="max-w-6xl mx-auto mb-8 flex flex-col gap-4 md:flex-row md:gap-4">
       <input 
@@ -19,4 +19,3 @@ function SearchControls({ inputValue, onSearchChange, selectedType, onTypeChange
   );
 }
 
-export default SearchControls

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
+import { PokemonCard, PokemonSkeleton, SearchControls, Pagination } from './components'
 
 function App() {
     
@@ -10,90 +11,112 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
   const timeoutId = useRef(null);
 
+  // Fetch all pokemon
   useEffect(()=> {
     const reqPoke = async()=> {
       setIsLoading(true);
-      const res= await fetch(`https://pokeapi.co/api/v2/pokemon`);
-      const data= await res.json();
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon`);
+      const data = await res.json();
       const pokemonPromises = data.results.map(pokemon => {
         return fetch(pokemon.url).then(res => res.json())
       })
       const details = await Promise.all(pokemonPromises);
-      const allPokemon = data.results.map((poke,index)=> ({...poke, ...details[index]}))
+      const allPokemon = data.results.map((poke, index) => ({...poke, ...details[index]}))
       setPokeList(allPokemon);
       setIsLoading(false);
-    }; reqPoke();
+    }; 
+    reqPoke();
   },[]);
 
+  // Reset page when filters change
   useEffect(() => {
-  setCurrentPage(1);
+    setCurrentPage(1);
   }, [searchValue, selectedType]);
 
-  const filteredPokemon = 
-    pokeList.filter(poke => {
+  // Filter pokemon
+  const filteredPokemon = pokeList.filter(poke => {
     const matchName = searchValue === "" || poke.name.toLowerCase().includes(searchValue.toLowerCase())
     const matchType = selectedType === "" || poke.types.some(t => t.type.name === selectedType)
-
     return matchName && matchType
-    })
-    //Start and end index. Pokemon's displayed on page
+  })
+
+  // Pagination logic
   const itemsPerPage = 20;
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const pokemonOnPage = filteredPokemon.slice(startIndex, endIndex);
-
-  // Previous and next disable
   const totalPages = Math.ceil(filteredPokemon.length / itemsPerPage)
   const isPreviousDisabled = currentPage === 1;
   const isNextDisabled = currentPage >= totalPages;
-  const goToPrevious = ()=> {
-    if (!isPreviousDisabled) {setCurrentPage(currentPage-1); window.scrollTo(0, 0)
+
+  // Handlers
+  const goToPrevious = () => {
+    if (!isPreviousDisabled) {
+      setCurrentPage(currentPage - 1)
+      window.scrollTo(0, 0)
     } 
   }
-  const goToNext = ()=> {
-    if (!isNextDisabled) {setCurrentPage(currentPage+1); window.scrollTo(0, 0);
+
+  const goToNext = () => {
+    if (!isNextDisabled) {
+      setCurrentPage(currentPage + 1)
+      window.scrollTo(0, 0)
     } 
   }
-    
-  
-  const allTypes = [...new Set(pokeList.flatMap(poke => poke.types.map(t => t.type.name)))]
 
   const handleSearch = (value) => {
     setInputValue(value);
     if (timeoutId.current) clearTimeout(timeoutId.current)
-
     timeoutId.current = setTimeout(() => {
       setSearchValue(value)
     }, 500)
   }
-  function PokemonSkeleton() {
-      return <li className="skeleton">Loading...</li>;
-    }
 
- 
+  // Get all unique types
+  const allTypes = [...new Set(pokeList.flatMap(poke => poke.types.map(t => t.type.name)))]
+
   return (
-    <div>
+    <div className="min-h-screen bg-gradient-to-b from-blue-600 to-blue-400 p-4 md:p-8" style={{ fontFamily: "'Press Start 2P', cursive" }}>
+      
+      {/* Header */}
+      <div className="text-center mb-8">
+        <h1 className="text-4xl md:text-5xl font-black text-yellow-300 drop-shadow-lg mb-2" style={{ textShadow: '4px 4px 0 #000' }}>
+          POKÉDEX
+        </h1>
+        <p className="text-white text-sm md:text-base" style={{ textShadow: '2px 2px 0 #000' }}>Gotta Catch 'Em All!</p>
+      </div>
 
-      <input value= {inputValue} onChange= {(e)=>handleSearch(e.target.value)}/>
-      <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)}>
-        <option value="">All types</option> 
-        {allTypes.map((type)=><option key={type} value={type}>{type}</option>)}
-      </select>
-      <ul>{isLoading ? (
-          Array(20).fill(null).map((_, i) => <PokemonSkeleton key={i} />)
-        ) : (
-          pokemonOnPage.map((pokemon) => <li key={pokemon.id}>{pokemon.name}
-          <img src={pokemon.sprites.other['official-artwork'].front_default} alt={pokemon.name} /></li>)
-        )}</ul>
-      <button onClick={goToPrevious} disabled={isPreviousDisabled}>Previous</button>
-      <button onClick={goToNext} disabled={isNextDisabled}>Next</button>
+      {/* Search and Filter Controls */}
+      <SearchControls 
+        inputValue={inputValue}
+        onSearchChange={handleSearch}
+        selectedType={selectedType}
+        onTypeChange={setSelectedType}
+        allTypes={allTypes}
+      />
+
+      {/* Pokemon Grid */}
+      <div className="max-w-6xl mx-auto mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          {isLoading ? (
+            Array(20).fill(null).map((_, i) => <PokemonSkeleton key={i} />)
+          ) : (
+            pokemonOnPage.map((pokemon) => <PokemonCard key={pokemon.id} pokemon={pokemon} />)
+          )}
+        </div>
+      </div>
+
+      {/* Pagination Controls */}
+      <Pagination 
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPrevious={goToPrevious}
+        onNext={goToNext}
+        isPreviousDisabled={isPreviousDisabled}
+        isNextDisabled={isNextDisabled}
+      />
     </div>
-    
-
   )
-
-  } 
-
-
+}
 
 export default App

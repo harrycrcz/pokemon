@@ -1,4 +1,4 @@
-function PokemonSkeleton() {
+export function PokemonSkeleton() {
   return (
     <div className="bg-gradient-to-br from-yellow-300 to-red-400 rounded-lg p-4 shadow-lg animate-pulse h-80 flex items-center justify-center">
       <div className="text-center">
@@ -9,4 +9,3 @@ function PokemonSkeleton() {
   );
 }
 
-export default PokemonSkeleton

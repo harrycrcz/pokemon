@@ -1,4 +1,4 @@
-function PokemonCard({ pokemon }) {
+export function PokemonCard({ pokemon }) {
   return (
     <div className="bg-gradient-to-br from-yellow-300 to-red-400 rounded-xl p-4 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-200 cursor-pointer border-4 border-black">
       <div className="bg-white rounded-lg p-2 mb-3 h-40 flex items-center justify-center overflow-hidden">
@@ -23,4 +23,3 @@ function PokemonCard({ pokemon }) {
   );
 }
 
-export default PokemonCard
